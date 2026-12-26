@@ -250,8 +250,12 @@ for (const delay of [0, 100])
 				return [style.backgroundColor, style.color, style.borderTopColor];
 			});
 		}, delay);
-		await page.waitForFunction(() =>
-			document.getAnimations().every(a => a.playState !== 'running')
+		await menu.evaluate(node =>
+			Promise.allSettled(
+				node
+					.getAnimations({ subtree: true })
+					.map(animation => animation.finished)
+			)
 		);
 		expect(first).toEqual(
 			await menu.locator('div, a').evaluateAll(nodes =>
