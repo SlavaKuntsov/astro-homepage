@@ -66,6 +66,19 @@ const projects = await enrichProjects(entries);
 
 <script>
 	document.addEventListener('astro:before-swap', event => {
+		if (event.navigationType === 'traverse' && event.newDocument.querySelector('[data-projects-list]')) {
+			// A shorter fallback font can clamp Astro's scrollTo near the end
+			// of the list. Reserve the saved viewport until fonts settle.
+			const y = history.state?.scrollY;
+			if (y > 0) {
+				const body = event.newDocument.body;
+				body.style.minHeight = `${y + innerHeight}px`;
+				document.addEventListener('astro:after-swap', () => {
+					document.fonts.ready.then(() => body.style.removeProperty('min-height'));
+				}, { once: true });
+			}
+			return;
+		}
 		if (event.navigationType !== 'push') return;
 		if (!event.sourceElement?.closest('[data-projects-list]')) return;
 

@@ -325,9 +325,12 @@ for (const via of ['browser', 'link']) {
 		await card.evaluate(node =>
 			node.scrollIntoView({ behavior: 'instant', block: 'center' })
 		);
+		await expect(card).toHaveCSS('opacity', '1');
 		const position = await page.evaluate(() => scrollY);
 		expect(position).toBeGreaterThan(0);
-		await card.getByRole('link').click();
+		// Locator.click can scroll the title into view before clicking.
+		const box = (await card.boundingBox())!;
+		await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 		await page.waitForSelector('[data-project-detail]');
 		await page.evaluate(() => {
 			document.addEventListener('astro:page-load', () => {
