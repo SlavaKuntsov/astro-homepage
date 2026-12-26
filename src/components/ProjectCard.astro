@@ -1,7 +1,7 @@
 ---
 // One Project as an index card, shared by the `/projects` index and the home
 // page's featured block so the two cannot drift. The whole card is one link to
-// `/projects/<slug>` — its accessible name is the title via `aria-labelledby`,
+// `/projects/<slug>` — its accessible name is the title via a stretched link,
 // so a click anywhere opens the Project. A card's tags are the repo's topics
 // (the manual `stack` is the fallback) and a public Project whose repo was
 // reached at build also shows its stars and primary language.
@@ -45,59 +45,54 @@ const cover = coverImage(data);
 	data-github-repo={data.githubRepo}
 >
 	<div
-		class='project-card flex flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card hover:border-primary'
+		class='project-card relative flex flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card hover:border-primary'
 		data-project-card
 	>
-		<a
-			href={href}
-			aria-labelledby={`project-${slug}`}
-			class='flex flex-1 flex-col focus-visible:outline-none'
-		>
-			{cover && (
-				<img
-					src={cover}
-					alt=''
-					width='640'
-					height='360'
-					loading='lazy'
-					class='aspect-video w-full object-cover'
-					data-project-cover
-				/>
+		{cover && (
+			<img
+				src={cover}
+				alt=''
+				width='640'
+				height='360'
+				loading='lazy'
+				class='aspect-video w-full object-cover'
+				data-project-cover
+			/>
+		)}
+
+		<div class='flex flex-1 flex-col gap-4 p-5'>
+			<h2
+				class='font-heading text-xl font-semibold text-foreground transition-colors group-hover:text-primary'
+			>
+				<a href={href} class='after:absolute after:inset-0 focus-visible:outline-none'>
+					{data.title}
+				</a>
+			</h2>
+
+			{meta.description !== '' && (
+				<p class='text-base text-muted-foreground'>{meta.description}</p>
 			)}
 
-			<div class='flex flex-1 flex-col gap-4 p-5'>
-				<h2
-					id={`project-${slug}`}
-					class='font-heading text-xl font-semibold text-foreground transition-colors group-hover:text-primary'
-				>
-					{data.title}
-				</h2>
+			<StackChips items={meta.tags} label={t.projects.tags} />
 
-				{meta.description !== '' && (
-					<p class='text-base text-muted-foreground'>{meta.description}</p>
-				)}
+			{(meta.stars !== null || meta.language !== null) && (
+				<p class='flex flex-wrap items-center gap-3 text-sm text-muted-foreground'>
+					{meta.stars !== null && (
+						<span data-project-stars>
+							<span aria-hidden='true'>★ </span>
+							<span class='sr-only'>{t.projects.stars}: </span>
+							{meta.stars}
+						</span>
+					)}
+					{meta.language !== null && (
+						<span data-project-language>{meta.language}</span>
+					)}
+				</p>
+			)}
 
-				<StackChips items={meta.tags} label={t.projects.tags} />
-
-				{(meta.stars !== null || meta.language !== null) && (
-					<p class='flex flex-wrap items-center gap-3 text-sm text-muted-foreground'>
-						{meta.stars !== null && (
-							<span data-project-stars>
-								<span aria-hidden='true'>★ </span>
-								<span class='sr-only'>{t.projects.stars}: </span>
-								{meta.stars}
-							</span>
-						)}
-						{meta.language !== null && (
-							<span data-project-language>{meta.language}</span>
-						)}
-					</p>
-				)}
-
-				<span class='mt-auto w-fit font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors group-hover:decoration-primary'>
-					{t.projects.viewProject}
-				</span>
-			</div>
-		</a>
+			<span class='mt-auto w-fit font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors group-hover:decoration-primary'>
+				{t.projects.viewProject}
+			</span>
+		</div>
 	</div>
 </li>

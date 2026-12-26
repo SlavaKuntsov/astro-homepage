@@ -143,11 +143,18 @@ test.describe('the Theme transition is synchronized', () => {
 		await page.waitForSelector('html.theme-ready');
 
 		const styles = await page.evaluate(() => {
-			const normalize = (value: string) =>
-				[...new Set(value.split(',').map(part => part.trim()))].sort();
-
 			const read = (selector: string) => {
 				const style = getComputedStyle(document.querySelector(selector)!);
+				const properties = style.transitionProperty.split(', ');
+				const normalize = (value: string) => {
+					const values = value.split(', ');
+					const theme = properties.flatMap((property, i) =>
+						property === 'transform' || property === 'box-shadow'
+							? []
+							: [values[i % values.length]]
+					);
+					return [...new Set(theme)].sort();
+				};
 				return {
 					durations: normalize(style.transitionDuration),
 					easings: normalize(style.transitionTimingFunction),
@@ -220,4 +227,80 @@ test.describe('the ThemeToggle', () => {
 		await page.waitForURL('**/arts');
 		expect(await themeOf(page)).toBe('dark');
 	});
+});
+
+for (const delay of [0, 100])
+	test(`mobile menu paints the current Theme immediately and transitions while open (delay ${delay}ms)`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/');
+		await page.waitForSelector('html.theme-ready');
+		const menu = page.locator('[data-mobile-menu]');
+		// A previously painted panel can retain the old Theme while collapsed.
+		await menu.locator('summary').click();
+		await menu.locator('summary').click();
+		const first = await menu.evaluate(async (element, delay) => {
+			document.querySelector<HTMLElement>('[data-theme-toggle]')!.click();
+			if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+			element.querySelector('summary')!.click();
+			await new Promise(requestAnimationFrame);
+			return Array.from(element.querySelectorAll('div, a'), node => {
+				const style = getComputedStyle(node);
+				return [style.backgroundColor, style.color, style.borderTopColor];
+			});
+		}, delay);
+		await menu.evaluate(node =>
+			Promise.allSettled(
+				node
+					.getAnimations({ subtree: true })
+					.map(animation => animation.finished)
+			)
+		);
+		expect(first).toEqual(
+			await menu.locator('div, a').evaluateAll(nodes =>
+				nodes.map(node => {
+					const style = getComputedStyle(node);
+					return [style.backgroundColor, style.color, style.borderTopColor];
+				})
+			)
+		);
+		const durations = await page.evaluate(() => {
+			document.querySelector<HTMLElement>('[data-theme-toggle]')!.click();
+			return ['header', '[data-mobile-menu] > div'].map(
+				selector =>
+					document
+						.querySelector(selector)!
+						.getAnimations()
+						.find(
+							a =>
+								a instanceof CSSTransition &&
+								a.transitionProperty === 'background-color'
+						)
+						?.effect?.getTiming().duration
+			);
+		});
+		await expect(menu).toHaveAttribute('open', '');
+		expect(durations).toEqual([300, 300]);
+	});
+
+test('the open mobile menu switches Theme instantly with reduced motion', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	await page.locator('[data-mobile-menu-trigger]').click();
+	const panel = page.locator('[data-mobile-menu] > div');
+	const background = await panel.evaluate(
+		node => getComputedStyle(node).backgroundColor
+	);
+	await page.locator('[data-theme-toggle]').click();
+	await expect(panel).toBeVisible();
+	expect(
+		await panel.evaluate(node => getComputedStyle(node).backgroundColor)
+	).not.toBe(background);
+	expect(
+		await panel.evaluate(node => node.getAnimations({ subtree: true }).length)
+	).toBe(0);
 });

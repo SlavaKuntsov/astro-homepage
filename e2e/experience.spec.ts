@@ -41,7 +41,7 @@ test.describe('the RU timeline at /ru/experience', () => {
 		expect(await timeline.count()).toBeGreaterThanOrEqual(1);
 
 		for (const entry of await timeline.all()) {
-			await expect(entry.getByRole('heading', { level: 3 })).toBeVisible();
+			await expect(entry.getByRole('heading', { level: 2 })).toBeVisible();
 			await expect(entry.locator('time').first()).toHaveAttribute(
 				'datetime',
 				/^\d{4}-\d{2}$/

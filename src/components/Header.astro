@@ -93,7 +93,7 @@ const links: NavItem[] = [
 				</summary>
 
 				<div
-					class='absolute right-0 top-full mt-3 w-64 rounded-2xl border border-border bg-card p-2 shadow-xl transition-colors'
+					class='absolute right-0 top-full mt-3 w-64 rounded-2xl border border-border bg-card p-2 text-foreground shadow-xl transition-colors'
 				>
 					<nav aria-label={t.a11y.mobileNavigation} class='flex flex-col gap-1'>
 						<NavLinks links={links} class='px-3 py-2.5' />
@@ -112,6 +112,21 @@ const links: NavItem[] = [
 		</div>
 	</div>
 </header>
+
+<style>
+	/* A collapsed details can retain previously painted colors. Drop the
+	   panel's box so reopening starts with the current Theme. */
+	[data-mobile-menu]:not([open])::details-content {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		[data-mobile-menu] > div,
+		[data-mobile-menu] > div :global(*) {
+			transition-property: none;
+		}
+	}
+</style>
 
 <script>
 	import { localizePath } from '@/lib/i18n';
@@ -194,7 +209,11 @@ const links: NavItem[] = [
 
 	document.addEventListener('click', event => {
 		const menu = currentMenu();
-		if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+		const target = event.target;
+		if (!menu?.open || !(target instanceof Element)) return;
+		if (!menu.contains(target) && !target.closest('[data-theme-toggle]')) {
+			menu.open = false;
+		}
 	});
 
 	document.addEventListener('astro:after-swap', () => {
