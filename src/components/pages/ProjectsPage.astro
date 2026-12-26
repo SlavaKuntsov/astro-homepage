@@ -54,3 +54,31 @@ const projects = await enrichProjects(entries);
 		))}
 	</ul>
 </Layout>
+
+<style>
+	/* Astro restores history with scrollTo, which inherits the root scroll behavior. */
+	:global(html:has([data-projects-list])) {
+		scroll-behavior: auto;
+		/* Font swaps can otherwise move the restored position a second time. */
+		overflow-anchor: none;
+	}
+</style>
+
+<script>
+	document.addEventListener('astro:before-swap', event => {
+		if (event.navigationType !== 'push') return;
+		if (!event.sourceElement?.closest('[data-projects-list]')) return;
+
+		// Direct visits keep the regular link. Only a card click guarantees
+		// the previous history entry is this index with its saved position.
+		const back = event.newDocument.querySelector<HTMLAnchorElement>(
+			'[data-project-back]'
+		);
+		back?.addEventListener('click', click => {
+			if (click.defaultPrevented || click.button !== 0) return;
+			if (click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
+			click.preventDefault();
+			history.back();
+		});
+	});
+</script>
