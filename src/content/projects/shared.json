@@ -24,6 +24,32 @@
 		"featured": true,
 		"githubRepo": "SlavaKuntsov/flowix"
 	},
+	"dolzhok": {
+		"links": {
+			"live": "https://dolzhok.vercel.app",
+			"github": "https://github.com/SlavaKuntsov/dolzhok"
+		},
+		"visibility": "public",
+		"githubRepo": "SlavaKuntsov/dolzhok"
+	},
+	"graphen": {
+		"links": {
+			"github": "https://github.com/SlavaKuntsov/graphen"
+		},
+		"visibility": "public",
+		"githubRepo": "SlavaKuntsov/graphen"
+	},
+	"untitled-cinema": {
+		"links": {
+			"github": "https://github.com/SlavaKuntsov/untitled-cinema"
+		},
+		"visibility": "public",
+		"githubRepo": "SlavaKuntsov/untitled-cinema"
+	},
+	"academic-planner": {
+		"stack": ["Angular", "ASP.NET Core", "PostgreSQL", "Rust-FS"],
+		"visibility": "private"
+	},
 	"private-crm": {
 		"stack": [".NET", "PostgreSQL", "Docker"],
 		"visibility": "private",
