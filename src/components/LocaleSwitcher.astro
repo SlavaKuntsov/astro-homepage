@@ -25,10 +25,9 @@ const href = localizePath(pathname, target);
 <a
 	href={href}
 	hreflang={target}
-	lang={target}
-	aria-label={label}
+	aria-label={`${target.toUpperCase()} — ${label}`}
 	data-locale-switcher={target}
 	class='inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-card font-heading text-sm font-semibold text-foreground transition-colors hover:bg-muted'
 >
-	{target.toUpperCase()}
+	<span lang={target}>{target.toUpperCase()}</span>
 </a>

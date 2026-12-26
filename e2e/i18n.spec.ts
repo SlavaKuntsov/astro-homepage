@@ -41,8 +41,11 @@ test.describe('the Locale switcher is a server-rendered link', () => {
 		const switcher = page.locator('[data-locale-switcher]').first();
 		await expect(switcher).toHaveAttribute('href', '/ru');
 		await expect(switcher).toHaveAttribute('hreflang', 'ru');
-		await expect(switcher).toHaveAttribute('lang', 'ru');
-		await expect(switcher).toHaveAttribute('aria-label', 'Switch to Russian');
+		await expect(switcher.locator('span')).toHaveAttribute('lang', 'ru');
+		await expect(switcher).toHaveAttribute(
+			'aria-label',
+			'RU — Switch to Russian'
+		);
 	});
 
 	test('RU points to the same path in EN', async ({ page }) => {
@@ -51,10 +54,10 @@ test.describe('the Locale switcher is a server-rendered link', () => {
 		const switcher = page.locator('[data-locale-switcher]').first();
 		await expect(switcher).toHaveAttribute('href', '/');
 		await expect(switcher).toHaveAttribute('hreflang', 'en');
-		await expect(switcher).toHaveAttribute('lang', 'en');
+		await expect(switcher.locator('span')).toHaveAttribute('lang', 'en');
 		await expect(switcher).toHaveAttribute(
 			'aria-label',
-			'Переключить на английский'
+			'EN — Переключить на английский'
 		);
 	});
 
