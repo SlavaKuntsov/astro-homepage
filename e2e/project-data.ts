@@ -14,6 +14,7 @@ export interface SharedProject {
 	cover?: string;
 	images?: string[];
 	links?: { live?: string; github?: string; other?: string };
+	featured?: boolean;
 	published?: boolean;
 	githubRepo?: string;
 }

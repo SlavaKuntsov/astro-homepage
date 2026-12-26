@@ -1,3 +1,4 @@
+import order from '../src/content/projects/order.json' with { type: 'json' };
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import {
@@ -28,6 +29,19 @@ const slugsOf = (page: Page) =>
 		nodes.map(node => node.getAttribute('data-slug') ?? '')
 	);
 
+for (const path of ['/projects', '/ru/projects']) {
+	test(`${path} lists published Projects in manifest order, featured first`, async ({
+		page,
+	}) => {
+		await page.goto(path);
+		const visible = order.filter(slug => publishedSlugs.includes(slug));
+		expect(await slugsOf(page)).toEqual([
+			...visible.filter(slug => sharedFor(slug).featured),
+			...visible.filter(slug => !sharedFor(slug).featured),
+		]);
+	});
+}
+
 test.describe('the RU projects index at /ru/projects', () => {
 	test('renders an H1 and one card per project', async ({ page }) => {
 		const response = await page.goto('/ru/projects');
@@ -46,24 +60,6 @@ test.describe('the RU projects index at /ru/projects', () => {
 		for (const card of await all.all()) {
 			await expect(card.getByRole('heading', { level: 2 })).not.toBeEmpty();
 			await expect(card.getByText('Смотреть проект')).toBeVisible();
-		}
-	});
-
-	test('leads with featured projects, then follows the manifest', async ({
-		page,
-	}) => {
-		await page.goto('/ru/projects');
-
-		const featured = await cards(page).evaluateAll(nodes =>
-			nodes.map(node => node.getAttribute('data-featured') === 'true')
-		);
-
-		// Featured Projects come first; once a non-featured card appears, no
-		// featured card may follow it. (All-featured is a valid ordering too.)
-		expect(featured).toContain(true);
-		const firstPlain = featured.indexOf(false);
-		if (firstPlain !== -1) {
-			expect(featured.slice(firstPlain).some(Boolean)).toBe(false);
 		}
 	});
 
