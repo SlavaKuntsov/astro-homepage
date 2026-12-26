@@ -313,3 +313,42 @@ test.describe('the projects page is discoverable', () => {
 		);
 	});
 });
+
+for (const via of ['browser', 'link']) {
+	test(`returning via the ${via} restores the Projects position on the first frame`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/ru/projects');
+		await page.evaluate(() => document.fonts.ready);
+		const card = cards(page).last();
+		await card.evaluate(node =>
+			node.scrollIntoView({ behavior: 'instant', block: 'center' })
+		);
+		await expect(card).toHaveCSS('opacity', '1');
+		const position = await page.evaluate(() => scrollY);
+		expect(position).toBeGreaterThan(0);
+		// Locator.click can scroll the title into view before clicking.
+		const box = (await card.boundingBox())!;
+		await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+		await page.waitForSelector('[data-project-detail]');
+		await page.evaluate(() => {
+			document.addEventListener('astro:page-load', () => {
+				if (document.querySelector('[data-projects-list]')) {
+					requestAnimationFrame(
+						() => (document.body.dataset.returnY = String(scrollY))
+					);
+				}
+			});
+		});
+		if (via === 'browser') await page.goBack();
+		else await page.getByRole('link', { name: /Все проекты/ }).click();
+		await expect(page.locator('body')).toHaveAttribute(
+			'data-return-y',
+			String(position)
+		);
+		await page.evaluate(() => document.fonts.ready);
+		expect(await page.evaluate(() => scrollY)).toBe(position);
+		await expect(card).toBeInViewport();
+	});
+}

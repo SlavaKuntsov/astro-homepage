@@ -1,6 +1,10 @@
 ---
 title: Academic Planner
-summary: A graduation project that calculates the faculty's academic load and distributes it across teachers, with separate allocation and write-off modules.
+summary: 'A graduation project for academic departments to calculate teaching hours, assign them to instructors and record completed work.'
 ---
 
-The graduation project: a system for planning the faculty's teaching load — it computes the hours, spreads them across teachers, and tracks write-offs. The source is closed, so the Project is described in text, without a repository link.
+A department needs to know both the total teaching time required and each instructor’s share. The system calculates the hours first. Staff then use the allocation module to assign those hours to individual instructors.
+
+A separate module records completed hours. For example, if an instructor is assigned 36 hours and has taught 12, the original assignment describes the plan while the completed hours record progress against it.
+
+The application uses Angular for the interface, C# and ASP.NET Core for the server, and PostgreSQL for storage. The source repository is private.
