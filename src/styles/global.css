@@ -80,6 +80,9 @@ html:not(.theme-ready) *::after {
 	 */
 	--color-ink: var(--ink);
 
+	--motion-press-duration: 120ms;
+	--motion-press-scale: 0.96;
+
 	/* Radii. */
 	--radius-sm: calc(var(--radius) - 0.25rem);
 	--radius-md: calc(var(--radius) - 0.125rem);
@@ -264,6 +267,32 @@ html:not(.theme-ready) *::after {
 			animation-duration: 0.01ms !important;
 			animation-iteration-count: 1 !important;
 			transition-duration: 0.01ms !important;
+		}
+	}
+}
+
+/* Keep the Theme curve independent from the shorter press and release. */
+:is(
+	[data-theme-toggle],
+	[data-locale-switcher],
+	[data-mobile-menu-trigger],
+	[data-cv-download],
+	[data-nav-link]
+) {
+	transition:
+		color var(--default-transition-duration) var(--default-transition-timing-function),
+		background-color var(--default-transition-duration) var(--default-transition-timing-function),
+		border-color var(--default-transition-duration) var(--default-transition-timing-function),
+		transform var(--motion-press-duration) ease-out,
+		box-shadow var(--motion-press-duration) ease-out;
+
+	&:active {
+		box-shadow: inset 0 2px 4px rgb(0 0 0 / 35%);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		&:active {
+			transform: translateY(1px) scale(var(--motion-press-scale));
 		}
 	}
 }
